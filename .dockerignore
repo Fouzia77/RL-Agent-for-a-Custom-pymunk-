@@ -1,0 +1,28 @@
+# Git
+.git
+.gitignore
+
+# Python caching
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment variables
+.env
+
+# Virtual environments
+venv/
+.venv/
+
+# Ide and OS configs
+.vscode/
+.idea/
+.DS_Store
+
+# Local project artifacts (we will map these via volumes or generate them inside)
+models/
+logs/
+media/
+install_log.txt
+reward_comparison.png

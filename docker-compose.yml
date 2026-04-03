@@ -1,0 +1,72 @@
+version: "3.8"
+
+services:
+  app:
+    build: .
+    volumes:
+      - .:/app
+    environment:
+      - SDL_VIDEODRIVER=dummy
+      - SDL_AUDIODRIVER=dummy
+
+  train:
+    build: .
+    volumes:
+      - .:/app
+    environment:
+      - SDL_VIDEODRIVER=dummy
+      - SDL_AUDIODRIVER=dummy
+    command: >
+      python train.py
+      --timesteps ${TIMESTEPS:-200000}
+      --reward_type ${REWARD_TYPE:-shaped}
+      --save_path ${SAVE_PATH:-models/ppo_model.zip}
+      --log_dir ${LOG_DIR:-logs}
+
+  train_baseline:
+    build: .
+    volumes:
+      - .:/app
+    environment:
+      - SDL_VIDEODRIVER=dummy
+      - SDL_AUDIODRIVER=dummy
+    command: >
+      python train.py
+      --timesteps ${TIMESTEPS:-200000}
+      --reward_type baseline
+      --save_path models/ppo_baseline.zip
+      --log_dir logs/baseline
+
+  train_shaped:
+    build: .
+    volumes:
+      - .:/app
+    environment:
+      - SDL_VIDEODRIVER=dummy
+      - SDL_AUDIODRIVER=dummy
+    command: >
+      python train.py
+      --timesteps ${TIMESTEPS:-200000}
+      --reward_type shaped
+      --save_path models/ppo_shaped.zip
+      --log_dir logs/shaped
+
+  evaluate:
+    build: .
+    volumes:
+      - .:/app
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+    command: >
+      python evaluate.py
+      --model_path ${MODEL_PATH:-models/ppo_model.zip}
+
+  plot:
+    build: .
+    volumes:
+      - .:/app
+    environment:
+      - SDL_VIDEODRIVER=dummy
+      - SDL_AUDIODRIVER=dummy
+    command: python plot_rewards.py
